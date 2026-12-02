@@ -1,0 +1,21 @@
+// Cloudflare Workers deployment (free plan). See DEPLOY.md for the step-by-step guide.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "forest-runner",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2025-11-01",
+  // The game files from `npm run build`. Files are served directly; /api/* reaches the Worker.
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "forest-runner-leaderboard",
+      // From: npx wrangler d1 create forest-runner-leaderboard
+      "database_id": "1c11dff7-8908-45a4-801c-0f6e1361e8f0",
+      "migrations_dir": "drizzle",
+    },
+  ],
+}

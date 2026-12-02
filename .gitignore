@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+.local/
+.wrangler/
+.env*
+.dev.vars*
+backup*.sql

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#122d2d" />
+    <meta
+      name="description"
+      content="A three-lane endless runner through the wild. Jump, slide, and ride the forest express."
+    />
+    <title>Wildline — Forest Express</title>
+  </head>
+  <body>
+    <main id="game" class="camera-idle" aria-label="Wildline three-lane runner">
+      <canvas
+        id="world"
+        tabindex="0"
+        aria-label="3D game. Use arrow keys or swipe to move, jump and slide."
+      ></canvas>
+      <div class="vignette"></div>
+      <div id="hit-flash" class="hit-flash"></div>
+      <header>
+        <a class="wordmark" href="./" aria-label="Wildline home"
+          ><span class="brand-icon">↟</span> WILDLINE<span class="edition">FOREST EXPRESS</span></a
+        >
+        <div class="top-actions">
+          <span class="live-dot"></span><span class="local-label">LOCAL ADVENTURE</span
+          ><button id="home" class="home-button" aria-label="Go to home screen" hidden>Home</button
+          ><button id="sound" class="icon-button" aria-label="Turn sound on">
+            ♪<span class="sound-state">OFF</span>
+          </button>
+        </div>
+      </header>
+      <div id="hud" class="hud" hidden>
+        <div>
+          <span class="eyebrow">DISTANCE</span
+          ><strong><span id="distance">0</span><small>m</small></strong>
+        </div>
+        <div class="coin-stat"><span class="coin-icon">✦</span><strong id="coins">0</strong></div>
+        <div class="score-stat">
+          <span class="eyebrow">SCORE</span><strong id="score">0</strong>
+        </div>
+        <div
+          id="kcal-stat"
+          class="kcal-stat"
+          hidden
+          title="Estimated calories, based on your activity"
+        >
+          <span class="eyebrow">~KCAL</span><strong id="kcal">0</strong>
+        </div>
+      </div>
+      <aside id="effects" aria-live="polite"></aside>
+      <div id="toast" role="status"></div>
+      <section id="menu" class="menu">
+        <div class="intro">
+          <div class="chapter"><span></span> THE TRACKS ARE CALLING</div>
+          <h1>TAKE THE<br /><em>WILD</em> LINE.</h1>
+          <p>Three lanes. No finish line.</p>
+          <div class="start-row">
+            <button id="start" class="primary" disabled>LOADING THE TRAIL <span>↗</span></button>
+            <div class="best">
+              <span class="eyebrow">PERSONAL BEST</span
+              ><strong id="best">0 <small>PTS</small></strong>
+            </div>
+          </div>
+          <div class="runner-row">
+            <div class="runner-pick" role="group" aria-label="Choose your runner">
+              <button id="pick-guy" class="pick" aria-pressed="true">GUY</button
+              ><button id="pick-girl" class="pick" aria-pressed="false">GIRL</button>
+            </div>
+            <button id="profile-open" class="profile-open" aria-haspopup="dialog">
+              Add body stats
+            </button>
+          </div>
+          <div class="shop" aria-label="Upgrades">
+            <span class="wallet">✦ <span id="bank">0</span><small>COINS BANKED</small></span
+            ><button id="buy-boards"></button><button id="buy-duration"></button>
+          </div>
+          <div class="gesture-start" aria-label="Raise your hand to start">
+            <span class="gesture-icon" aria-hidden="true"
+              ><svg viewBox="0 0 44 44">
+                <circle class="gesture-ring-track" cx="22" cy="22" r="19" />
+                <circle
+                  id="gesture-ring-fill"
+                  cx="22"
+                  cy="22"
+                  r="19"
+                  pathLength="100"
+                  stroke-dasharray="100"
+                  stroke-dashoffset="100"
+                /></svg
+              ><span>✋</span></span
+            >
+            <div>
+              <strong>RAISE. HOLD. LOWER. LET’S GO.</strong>
+              <p id="gesture-start-copy" role="status">
+                Enable Camera / Motion to start with a raised hand.
+              </p>
+              <progress
+                id="gesture-start-progress"
+                max="1"
+                value="0"
+                aria-label="Raised-hand hold progress"
+              ></progress>
+            </div>
+          </div>
+          <div id="loading" class="loading">
+            <div><i id="progress"></i></div>
+            <span id="load-label">Preparing your assets…</span>
+          </div>
+        </div>
+        <aside class="leaderboard" aria-labelledby="leader-title">
+          <div class="leader-heading">
+            <div>
+              <span class="eyebrow">THE FOREST'S FINEST</span>
+              <h2 id="leader-title">LEADERBOARD</h2>
+            </div>
+            <button
+              id="leader-refresh"
+              aria-label="Refresh leaderboard"
+              title="Refresh leaderboard"
+            >
+              ↻
+            </button>
+          </div>
+          <p id="leader-status" role="status">Connecting to the leaderboard…</p>
+          <div class="leader-columns" aria-hidden="true">
+            <span>RANK</span><span>RUNNER</span><span>POINTS</span>
+          </div>
+          <ol id="leader-list" aria-label="Top ten runners"></ol>
+          <div id="leader-empty" hidden>
+            <span>↟</span><strong>The trail is yours to lead.</strong>Finish a run to set the first
+            score.
+          </div>
+          <div class="leader-footer">
+            <label for="runner-name">YOUR RUNNER NAME</label
+            ><input
+              id="runner-name"
+              maxlength="18"
+              autocomplete="nickname"
+              aria-describedby="leader-name-help"
+              placeholder="Trail Runner"
+            />
+            <p id="your-rank">Finish a run to claim your place.</p>
+            <p id="leader-name-help" class="leader-note">
+              New name, new player. Finish a run to join. Scores are public.
+            </p>
+          </div>
+        </aside>
+      </section>
+      <section
+        id="modal"
+        class="modal"
+        hidden
+        aria-modal="true"
+        role="dialog"
+        aria-labelledby="modal-title"
+      >
+        <div class="modal-card">
+          <span id="modal-kicker" class="chapter">TAKE A BREATHER</span>
+          <h2 id="modal-title">TRAIL PAUSED.</h2>
+          <p id="modal-copy">Your next adventure is a tap away.</p>
+          <div id="results" class="results" hidden></div>
+          <p id="score-status" role="status"></p>
+          <button id="score-retry" class="secondary" hidden>RETRY SCORE SAVE</button
+          ><button id="continue" class="primary">KEEP RUNNING <span>→</span></button
+          ><button id="retry" class="secondary">START A NEW RUN</button
+          ><button id="menu-home" class="secondary">BACK TO HOME</button>
+        </div>
+      </section>
+      <section
+        id="profile"
+        class="modal"
+        hidden
+        aria-modal="true"
+        role="dialog"
+        aria-labelledby="profile-title"
+      >
+        <form id="profile-form" class="modal-card profile-card" novalidate>
+          <span class="chapter">CALORIE TRACKING</span>
+          <h2 id="profile-title">RUNNER STATS</h2>
+          <p>
+            Estimates calories burned while you play with Camera / Motion controls, from your jumps,
+            crouches, side-steps and standing still. Weight and height stay on this device; only
+            your calorie total appears on the leaderboard.
+          </p>
+          <p class="kcal-note">
+            Calories are only an estimate based on your activity. They are not a medical or
+            fitness-device measurement.
+          </p>
+          <div class="profile-fields">
+            <label for="profile-weight">Weight <small>kg</small></label
+            ><input
+              id="profile-weight"
+              type="number"
+              inputmode="decimal"
+              min="30"
+              max="250"
+              step="0.1"
+              placeholder="70"
+            />
+            <label for="profile-height">Height <small>cm</small></label
+            ><input
+              id="profile-height"
+              type="number"
+              inputmode="numeric"
+              min="120"
+              max="230"
+              step="1"
+              placeholder="170"
+            />
+          </div>
+          <p id="profile-error" class="profile-error" role="alert"></p>
+          <button class="primary" type="submit">SAVE STATS <span>&#10003;</span></button
+          ><button id="profile-clear" class="secondary" type="button">CLEAR STATS</button
+          ><button id="profile-cancel" class="secondary" type="button">CANCEL</button>
+        </form>
+      </section>
+      <details id="motion-panel" class="motion-panel" data-status="idle">
+        <summary>Camera / Motion <span id="motion-badge">OFF</span></summary>
+        <div class="motion-content">
+          <label for="control-mode">Control mode</label>
+          <select id="control-mode">
+            <option value="keyboard">Keyboard / Touch</option>
+            <option value="camera">Camera / Body Motion</option>
+          </select>
+          <div class="camera-preview">
+            <video
+              id="motion-video"
+              muted
+              autoplay
+              playsinline
+              aria-label="Mirrored camera preview"
+            ></video
+            ><canvas
+              id="motion-overlay"
+              width="320"
+              height="240"
+              aria-label="Pose skeleton and movement boundaries"
+            ></canvas>
+          </div>
+          <div class="motion-readings">
+            <span>Position <strong id="motion-position">—</strong></span
+            ><span>Action <strong id="motion-action">—</strong></span>
+          </div>
+          <p id="motion-status" role="status">
+            Camera off · keyboard and touch controls available.
+          </p>
+          <progress
+            id="calibration-progress"
+            max="1"
+            value="0"
+            aria-label="Standing position calibration"
+          ></progress>
+          <p id="gesture-camera-copy" class="camera-help" role="status">
+            Raise a hand to start after calibration.
+          </p>
+          <div class="camera-actions">
+            <button id="camera-start">Start Camera</button
+            ><button id="camera-stop" disabled>Stop Camera</button
+            ><button id="camera-calibrate" disabled>Calibrate Position</button>
+          </div>
+          <p class="camera-help">
+            Stand back with your head, hips, and ideally feet in view. Hold still to calibrate. On
+            the home screen, raise either hand above your head for 1 second, then lower it below
+            your shoulder to start. Keep your wrist and elbow in view. Move as you see yourself in
+            the mirror. Jump or bend, then stand normally before repeating.
+          </p>
+          <p class="camera-privacy">
+            Processed on this device. No recording or camera uploads. Closing this panel keeps
+            tracking on; Stop Camera turns it off.
+          </p>
+        </div>
+      </details>
+      <footer>
+        <div class="controls">
+          <span><kbd>←</kbd><kbd>→</kbd> DODGE</span><span><kbd>↑</kbd> JUMP</span
+          ><span><kbd>↓</kbd> SLIDE</span><span><kbd>SPACE</kbd> BOARD</span>
+        </div>
+        <span class="footer-note">KEEP MOVING. STAY WILD. <span>↗</span></span>
+      </footer>
+      <button id="board" class="board-button" hidden>
+        <span>▰</span> HOVERBOARD <b id="boards">3</b>
+      </button>
+      <div class="touch-hint">SWIPE TO DODGE, JUMP & SLIDE · DOUBLE-TAP FOR BOARD</div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+dist/
+.local/
+.wrangler/
+public/motion/vision_bundle.js
+public/motion/wasm/
+drizzle/
+package-lock.json
+*.md
